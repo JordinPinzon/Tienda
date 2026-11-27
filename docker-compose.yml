@@ -1,28 +1,13 @@
 services:
   catalogo:
-    build:
-      context: .
-      dockerfile: catalogo-python/dockerfile
+    build: ./catalogo-python
     ports:
-      - "127.0.0.1:5000:5000"
-    volumes:
-      - ./basedatos:/basedatos
-    environment:
-      TZ: America/Guayaquil
+      - "5000:5000"
 
   cotizacion:
     build: ./cotizacion-java
     ports:
-      - "8082:8080"
-
-  admin:
-    image: php:8.3-apache
-    ports:
-      - "127.0.0.1:8083:80"
-    volumes:
-      - ./login-php:/var/www/html
-      - ./basedatos:/basedatos
-      - ./frontend/css:/var/www/html/css
+      - "8080:8080"
 
   frontend:
     image: nginx:alpine

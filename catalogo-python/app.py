@@ -1,31 +1,14 @@
-import os
-import sqlite3
-from datetime import datetime
-from pathlib import Path
-
 from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
-# ===== 7.3 Conectarse a SQLite: la base es un archivo =====
-CARPETA_BD = Path(__file__).parent.parent / "basedatos"  # Tienda/basedatos
-
-
-def conectar():
-    conexion = sqlite3.connect(CARPETA_BD / "tienda.db")  # si no existe, lo crea
-    conexion.row_factory = sqlite3.Row            # filas que se leen como diccionario
-    conexion.execute("PRAGMA foreign_keys = ON")  # que respete los REFERENCES
-    return conexion
-
-
-def crear_base():
-    # Ejecuta tienda.sql: crea lo que falte y no toca lo que ya existe
-    conexion = conectar()
-    conexion.executescript((CARPETA_BD / "tienda.sql").read_text(encoding="utf-8"))
-    conexion.close()
-
-
-crear_base()
+CATALOGO = [
+    {"codigo": "P001", "nombre": "Camiseta", "precio": 12.50, "stock": 20, "emoji": "👕"},
+    {"codigo": "P002", "nombre": "Gorra", "precio": 8.00, "stock": 15, "emoji": "🧢"},
+    {"codigo": "P003", "nombre": "Zapatos", "precio": 45.00, "stock": 5, "emoji": "👟"},
+    {"codigo": "P004", "nombre": "Mochila", "precio": 30.00, "stock": 8, "emoji": "🎒"},
+    {"codigo": "P005", "nombre": "Medias", "precio": 3.50, "stock": 40, "emoji": "🧦"},
+]
 
 @app.after_request
 def permitir_cors(respuesta):
@@ -42,74 +25,44 @@ def inicio():
 
 @app.get("/api/productos")
 def listar_productos():
-    texto = request.args.get("buscar", "")
-    conexion = conectar()
-    filas = conexion.execute(
-        "SELECT * FROM productos WHERE nombre LIKE ? ORDER BY codigo",
-        ("%" + texto + "%",),
-    ).fetchall()
-    conexion.close()
-    return jsonify([dict(fila) for fila in filas])
+    texto = request.args.get("buscar", "").lower()
+    resultado = [p for p in CATALOGO if texto in p["nombre"].lower()]
+    return jsonify(resultado)
 
-def buscar_producto(conexion, codigo):
-    return conexion.execute(
-        "SELECT * FROM productos WHERE codigo = ?", (codigo,)
-    ).fetchone()
+def buscar_producto(codigo):
+    for p in CATALOGO:
+        if p["codigo"] == codigo:
+            return p
+    return None
 
 
-# ===== 7.5 Guardar el pedido en la base =====
+pedidos = []
+
+
 @app.post("/api/pedidos")
 def crear_pedido():
     items = request.get_json().get("items", [])
     if not items:
         return jsonify({"error": "El carrito está vacío"}), 400
 
-    conexion = conectar()
-    try:
-        # 1. Revisar la cantidad total de cada producto antes de descontar stock
-        cantidades_por_codigo = {}
-        for item in items:
-            codigo = item["codigo"]
-            cantidad = item.get("cantidad")
-            if type(cantidad) is not int or cantidad <= 0:
-                return jsonify({"error": "La cantidad debe ser un entero mayor que 0"}), 400
-            cantidades_por_codigo[codigo] = cantidades_por_codigo.get(codigo, 0) + cantidad
+ # 1. Revisar TODO el pedido antes de tocar el stock
+    for item in items:
+        producto = buscar_producto(item["codigo"])
+        if producto is None:
+            return jsonify({"error": "No existe el producto " + item["codigo"]}), 404
+        if item["cantidad"] > producto["stock"]:
+            return jsonify({"error": "No hay suficiente stock de " + producto["nombre"]}), 409
 
-        conexion.execute("BEGIN IMMEDIATE")
-        for codigo, cantidad_total in cantidades_por_codigo.items():
-            producto = buscar_producto(conexion, codigo)
-            if producto is None:
-                return jsonify({"error": "No existe el producto " + codigo}), 404
-            if cantidad_total > producto["stock"]:
-                return jsonify({"error": "No hay suficiente stock de " + producto["nombre"]}), 409
+    # 2. Si todo está bien, descontar el stock
+    for item in items:
+        buscar_producto(item["codigo"])["stock"] -= item["cantidad"]
 
-        # 2. Guardar el pedido, su detalle y el descuento de stock juntos
-        with conexion:
-            fecha = datetime.now().strftime("%Y-%m-%d %H:%M")
-            numero = conexion.execute(
-                "INSERT INTO pedidos (fecha) VALUES (?)", (fecha,)
-            ).lastrowid
-
-            for item in items:
-                precio = buscar_producto(conexion, item["codigo"])["precio"]
-                conexion.execute(
-                    "INSERT INTO detalle_pedido (numero_pedido, codigo, cantidad, precio) VALUES (?, ?, ?, ?)",
-                    (numero, item["codigo"], item["cantidad"], precio),
-                )
-                conexion.execute(
-                    "UPDATE productos SET stock = stock - ? WHERE codigo = ?",
-                    (item["cantidad"], item["codigo"]),
-                )
-
-        return jsonify({"pedido": numero}), 201
-    finally:
-        conexion.close()
-
+    pedidos.append(items)
+    return jsonify({"pedido": len(pedidos)}), 201
+    
 
 if __name__ == "__main__":
-    puerto = int(os.environ.get("PORT", "5000"))
-    en_render = "PORT" in os.environ
-    app.run(host="0.0.0.0", port=puerto, debug=not en_render)
+    app.run(host="0.0.0.0", port=5000, debug=True)
 
 
 

@@ -3,7 +3,3 @@
 .venv
 
 .env
-.git
-venv/
-__pycache__/
-basedatos/tienda.db

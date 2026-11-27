@@ -166,32 +166,3 @@ body {
     position: static;
   }
 }
-
-
-.caja {
-  max-width: 900px;
-  margin: 40px auto;
-  background: white;
-  border: 1px solid var(--borde);
-  border-radius: 12px;
-  padding: 24px;
-}
-
-.caja input {
-  padding: 10px;
-  margin: 6px 0 14px;
-  border: 1px solid var(--borde);
-  border-radius: 8px;
-}
-
-.tabla {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.tabla td,
-.tabla th {
-  text-align: left;
-  padding: 8px;
-  border-bottom: 1px solid var(--borde);
-}
