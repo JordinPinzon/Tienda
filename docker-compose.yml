@@ -1,0 +1,17 @@
+services:
+  catalogo:
+    build: ./catalogo-python
+    ports:
+      - "5000:5000"
+
+  cotizacion:
+    build: ./cotizacion-java
+    ports:
+      - "8080:8080"
+
+  frontend:
+    image: nginx:alpine
+    ports:
+      - "8001:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
