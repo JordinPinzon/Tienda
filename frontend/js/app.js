@@ -1,5 +1,5 @@
 ﻿const API_CATALOGO = "http://127.0.0.1:5000";
-const API_COTIZACION = "http://localhost:8080";
+const API_COTIZACION = "http://localhost:8082";
 
 let productos = [];
 const carrito = {};
