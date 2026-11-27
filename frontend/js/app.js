@@ -1,6 +1,15 @@
-﻿const API_CATALOGO = "http://127.0.0.1:5000";
-const API_COTIZACION = "http://localhost:8082";
+﻿const EN_MI_COMPUTADORA =
+  location.hostname === "localhost" || location.hostname === "127.0.0.1";
 
+const API_CATALOGO = EN_MI_COMPUTADORA
+  ? "http://127.0.0.1:5000"
+  : "https://tienda-catalogo-jordin.onrender.com";
+
+const API_COTIZACION = EN_MI_COMPUTADORA
+  ? "http://localhost:8082"
+  : "https://tienda-cotizacion-jordin.onrender.com";
+
+  
 let productos = [];
 const carrito = {};
 
