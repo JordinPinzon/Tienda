@@ -1,12 +1,20 @@
-﻿const API_CATALOGO = "http://127.0.0.1:5000";
-const API_COTIZACION = "http://localhost:8083";
+﻿// ===== Direcciones: en nuestra computadora o en internet (Render) =====
+const EN_MI_COMPUTADORA = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+
+const API_CATALOGO = EN_MI_COMPUTADORA
+  ? "http://localhost:5000"
+  : "https://tienda-catalogo-jordin.onrender.com"; // ← cada uno pega SU dirección de Render
+
+const API_COTIZACION = EN_MI_COMPUTADORA
+  ? "http://localhost:8083"
+  : "https://tienda-cotizacion-jordin.onrender.com"; // ← cada uno pega SU dirección de Render
 
 let productos = [];
 const carrito = {};
 
 const listaProductos = document.querySelector("#lista-productos");
- function dinero(valor) {
-    return "$" + valor.toFixed(2);
+function dinero(valor) {
+  return "$" + valor.toFixed(2);
 }
 
 function pintarProductos(lista) {
@@ -112,10 +120,9 @@ async function mostrarResumen() {
   } catch (error) {
     resumen.innerHTML = `
       <p>Subtotal: ${dinero(subtotal)}</p>
-      <p class="error">No se pudo calcular el total: revisa Java (puerto 8083).</p>`;
+      <p class="error">No se pudo calcular el total: revisa el servicio de cotización (Java).</p>`;
   }
 }
-
 
 function quitar(codigo) {
   delete carrito[codigo];
@@ -139,10 +146,9 @@ async function cargarProductos() {
     productos = await respuesta.json();
     actualizar();
   } catch (error) {
-    mostrarMensaje("No se pudo conectar con el catálogo (Python, puerto 5000)", "error");
+    mostrarMensaje("No se pudo conectar con el catálogo (Python)", "error");
   }
 }
-
 
 async function confirmarCompra() {
   const items = [];
@@ -171,15 +177,3 @@ async function confirmarCompra() {
 botonConfirmar.addEventListener("click", confirmarCompra);
 
 cargarProductos();
-
-
-
-
-
-
-
-
-
-
-
-    
