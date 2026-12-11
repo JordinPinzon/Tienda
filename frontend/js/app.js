@@ -1,5 +1,5 @@
 ﻿const API_CATALOGO = "http://127.0.0.1:5000";
-const API_COTIZACION = "http://localhost:8080";
+const API_COTIZACION = "http://localhost:8083";
 
 let productos = [];
 const carrito = {};
@@ -112,7 +112,7 @@ async function mostrarResumen() {
   } catch (error) {
     resumen.innerHTML = `
       <p>Subtotal: ${dinero(subtotal)}</p>
-      <p class="error">No se pudo calcular el total: revisa Java (puerto 8080).</p>`;
+      <p class="error">No se pudo calcular el total: revisa Java (puerto 8083).</p>`;
   }
 }
 

@@ -33,7 +33,9 @@ public class Cotizacion {
     }
 
     public static void main(String[] args) throws Exception {
-        HttpServer servidor = HttpServer.create(new InetSocketAddress(8080), 0);
+        // ===== En internet, Render dice el puerto en la variable PORT =====
+        int puerto = Integer.parseInt(System.getenv().getOrDefault("PORT", "8080"));
+        HttpServer servidor = HttpServer.create(new InetSocketAddress(puerto), 0);
 
         servidor.createContext("/api/cotizacion", intercambio -> {
             String consulta = intercambio.getRequestURI().getQuery();
@@ -48,6 +50,6 @@ public class Cotizacion {
         });
 
         servidor.start();
-        System.out.println("Servidor listo: http://localhost:8080/api/cotizacion?subtotal=127.50");
+        System.out.println("Servidor listo en el puerto " + puerto);
     }
 }

@@ -1,5 +1,11 @@
+# Entornos y configuración local
 .vscode/
-
 .venv
-
+venv/
 .env
+
+# Archivos temporales de Python
+__pycache__/
+
+# La base de datos real: se crea sola desde tienda.sql
+basedatos/tienda.db
